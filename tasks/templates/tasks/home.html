@@ -1,0 +1,265 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Task Manager</title>
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <h1>My Task Manager</h1>
+    <p>Organize your day, one task at a time!</p>
+
+    <!-- Success Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="success-message">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+
+        <div class="dashboard-card">
+            <h3>Total Tasks</h3>
+            <h2>{{ total_tasks }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Pending Tasks</h3>
+            <h2>{{ pending_tasks }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Completed Tasks</h3>
+            <h2>{{ completed_tasks }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Add New Task -->
+    <div class="add-task">
+
+        <h2>Add New Task</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input
+                type="text"
+                name="title"
+                placeholder="Enter task title"
+                required
+            >
+
+            <textarea
+                name="description"
+                placeholder="Enter task description"
+            ></textarea>
+
+            <label>Due Date</label>
+            <input type="date" name="due_date">
+
+            <label>Priority</label>
+            <select name="priority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+            </select>
+
+            <button type="submit">Add Task</button>
+        </form>
+
+    </div>
+
+    <!-- My Tasks, Search, Filter and Sort -->
+    <div class="task-header">
+
+        <h2>My Tasks</h2>
+
+        <!-- Search -->
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search tasks..."
+                value="{{ search_query }}"
+            >
+
+            <input type="hidden" name="filter" value="{{ filter_option }}">
+            <input type="hidden" name="sort" value="{{ sort_option }}">
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            <a href="{% url 'home' %}" class="clear-search-btn">
+                Clear
+            </a>
+
+        </form>
+
+        <!-- Filter -->
+        <form method="GET" class="filter-form">
+
+            <input type="hidden" name="search" value="{{ search_query }}">
+            <input type="hidden" name="sort" value="{{ sort_option }}">
+
+            <select name="filter" onchange="this.form.submit()">
+
+                <option value="all" {% if filter_option == 'all' %}selected{% endif %}>
+                    All Tasks
+                </option>
+
+                <option value="pending" {% if filter_option == 'pending' %}selected{% endif %}>
+                    Pending
+                </option>
+
+                <option value="completed" {% if filter_option == 'completed' %}selected{% endif %}>
+                    Completed
+                </option>
+
+                <option value="high" {% if filter_option == 'high' %}selected{% endif %}>
+                    High Priority
+                </option>
+
+                <option value="medium" {% if filter_option == 'medium' %}selected{% endif %}>
+                    Medium Priority
+                </option>
+
+                <option value="low" {% if filter_option == 'low' %}selected{% endif %}>
+                    Low Priority
+                </option>
+
+            </select>
+
+        </form>
+
+        <!-- Sort -->
+        <form method="GET" class="filter-form">
+
+            <input type="hidden" name="search" value="{{ search_query }}">
+            <input type="hidden" name="filter" value="{{ filter_option }}">
+
+            <select name="sort" onchange="this.form.submit()">
+
+                <option value="newest" {% if sort_option == 'newest' %}selected{% endif %}>
+                    Newest First
+                </option>
+
+                <option value="oldest" {% if sort_option == 'oldest' %}selected{% endif %}>
+                    Oldest First
+                </option>
+
+                <option value="due_date" {% if sort_option == 'due_date' %}selected{% endif %}>
+                    Due Date
+                </option>
+
+                <option value="priority" {% if sort_option == 'priority' %}selected{% endif %}>
+                    Priority
+                </option>
+
+            </select>
+
+        </form>
+
+    </div>
+
+    <!-- Task List -->
+    <div class="task-list">
+
+        {% for task in tasks %}
+
+            <div class="task-card">
+
+                <h3>{{ task.title }}</h3>
+
+                <p>{{ task.description }}</p>
+
+                <p>
+                    <strong>Priority:</strong>
+                    {{ task.priority }}
+                </p>
+
+                <p>
+                    <strong>Due Date:</strong>
+
+                    {% if task.due_date %}
+                        {{ task.due_date }}
+                    {% else %}
+                        Not set
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    {% if task.completed %}
+                        <span class="completed">Completed</span>
+
+                    {% elif task.due_date and task.due_date < today %}
+                        <span class="overdue">Overdue</span>
+
+                    {% elif task.due_date and task.due_date == today %}
+                        <span class="due-today">Due Today</span>
+
+                    {% else %}
+                        <span class="upcoming">Upcoming</span>
+                    {% endif %}
+
+                </p>
+
+                <!-- Task Actions -->
+                <div class="task-actions">
+
+                    <a href="{% url 'edit_task' task.id %}" class="edit-btn">
+                        Edit
+                    </a>
+
+                    {% if not task.completed %}
+
+                        <form
+                            action="{% url 'complete_task' task.id %}"
+                            method="POST"
+                        >
+                            {% csrf_token %}
+                            <button type="submit">
+                                Mark Complete
+                            </button>
+                        </form>
+
+                    {% endif %}
+
+                    <form
+                        action="{% url 'delete_task' task.id %}"
+                        method="POST"
+                    >
+                        {% csrf_token %}
+                        <button type="submit">
+                            Delete
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>No tasks found!</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+venv/
+env/
+__pycache__/
+*.py[cod]
+db.sqlite3
+.env
+.vscode/
+.idea/
+staticfiles/
+.DS_Store
+Thumbs.db
+
+taskmanager/templates/
+tasks/style.css
