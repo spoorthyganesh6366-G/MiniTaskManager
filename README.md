@@ -78,3 +78,7 @@ Completed and uploaded to GitHub.
 ## Author
 
 Spoorthy Ganesh
+
+## Website Screenshot
+
+![Mini Task Manager Screenshot](screenshots/screenshot.png)
