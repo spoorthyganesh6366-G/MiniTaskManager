@@ -1,14 +1,12 @@
+
 """
-WSGI configuration for taskmanager project.
+WSGI config for taskmanager project.
 """
 
 import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault(
-    'DJANGO_SETTINGS_MODULE',
-    'taskmanager.settings'
-)
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'taskmanager.settings')
 
-gunicorn taskmanager.wsgi:application
+application = get_wsgi_application()
